@@ -1,19 +1,20 @@
 ;-    .-.                                                                       
-;-   /'v'\   SISKIN-Builder 3.9.0 project file                                  
+;-   /'v'\   SISKIN-Builder project file                                        
 ;-  (/uOu\)  https://github.com/Siskin-framework/Builder/                       
 ;-===="="=======================================================================
 
+version:  1.1.0
 compiler: gcc
-version:  1.0.0
 optimize: 3
 strip:    off
 
 ;define: USE_TRACES
+
+;; AHEasing picks `float` unless this is set (or __LP64__ is), and the
+;; commands hand their result straight to RXA_DEC64, which is a double -
+;; so keep the library in double precision on every target.
 define: AH_EASING_USE_DBL_PRECIS
 define: ENDIAN_LITTLE
-
-cflag:  fpermissive
-flag:   shared
 
 ;- options common for all Rebol extensions ----------------------
 #if Windows? [
@@ -25,6 +26,7 @@ flag:   shared
 #if macOS?   [
 	define: TO_OSX
 	define: HAS_BOOL
+	compiler: clang
 ]
 #if Linux? [
 	define: TO_LINUX
@@ -59,67 +61,87 @@ target-armv7: [
 ]
 ;----------------------------------------------------------------
 
+r3-extension: [
+	;- extension sources are built out of the Rebol tree ---------
+	define: REB_EXT
 
-source: %src/
-files: [
-	%easing.c
-	%easing-rebol-extension.c
-	%easing-commands.c
-	%easing-commands-table.c
+	;- generate the extension header and command table -----------
+	;; Produces %src/gen-easing.h and %src/gen-easing.c from the
+	;; declarative specification. The args must be a block - the
+	;; generator reads the spec path as `first system/script/args`.
+	do %make-extension.r3 [%src/easing.reb]
+
+	files: [
+		%src/easing.c             ; the AHEasing library itself
+		%src/easing-extension.c   ; RX_Init / RX_Call entry points
+		%src/easing-commands.c    ; one function per command
+		%src/gen-easing.c         ; generated dispatch table
+	]
+	include: %src/
+
+	cflag: fpermissive
+	flag:  shared
+
+	#if Posix? [
+		cflags: [-fPIC]
+		libraries: [%m]
+	]
 ]
-
-#if Posix? [
-	cflags: fPIC
-]
-
-;- generate main extension header --------------------------------
-do %src/easing-rebol-extension.r3 
-
 
 eggs: only [
 	#if Windows? [
 		"Rebol Easing extension: windows_x86" [
 			name: %easing-windows-x86
+			:r3-extension
 			:target-x86
 		]
 		"Rebol Easing extension: windows_x64" [
 			name: %easing-windows-x64
+			:r3-extension
 			:target-x64
 		]
 		"Rebol Easing extension: linux_armv7" [
 			name: %easing-linux-armv7
+			:r3-extension
 			:target-armv7
 		]
 		"Rebol Easing extension: linux_arm64" [
 			name: %easing-linux-arm64
+			:r3-extension
 			:target-arm64
 		]
 	]
 	#if Linux? [
 		"Rebol Easing extension: linux_x86" [
 			name: %easing-linux-x86
+			:r3-extension
 			:target-x86
 		]
 		"Rebol Easing extension: linux_x64" [
 			name: %easing-linux-x64
+			:r3-extension
 			:target-x64
 		]
 		"Rebol Easing extension: linux_armv7" [
 			name: %easing-linux-armv7
+			:r3-extension
 			:target-armv7
 		]
 		"Rebol Easing extension: linux_arm64" [
 			name: %easing-linux-arm64
+			:r3-extension
 			:target-arm64
 		]
 	]
 	#if macOS? [
 		"Rebol Easing extension: macos_x64" [
 			name: %easing-macos-x64
+			:r3-extension
 			:target-x64
 		]
 		"Rebol Easing extension: macos_arm64" [
 			name: %easing-macos-arm64
+			:r3-extension
 			:target-arm64
 		]
 	]
