@@ -29,6 +29,9 @@ REBOL [
 ;; so serves both build modes.
 c-header: {
 #include "easing.h"
+// No ABI 1 related features used in this extension
+#undef RL_ABI_VERSION
+#define RL_ABI_VERSION 0
 }
 
 ;; ---------------------------------------------------------------------------
