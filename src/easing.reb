@@ -2,7 +2,7 @@ REBOL [
 	Title:   "Rebol Easing Extension"
 	Name:    easing
 	Version: 1.3.2.0
-	Needs:   3.22.5
+	Needs:   3.5.4
 	Author:  @Oldes
 	License: Unlicense
 	Url:     https://github.com/Oldes/Rebol-Easing
