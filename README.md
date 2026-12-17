@@ -52,6 +52,7 @@ Images generated using [gen-graphs.r3](https://github.com/Oldes/Rebol-Easing/blo
 ### Easing bounce
 ![bounce](https://raw.githubusercontent.com/Oldes/Rebol-Easing/main/.github/9_ease_bounce.png)
 
+
 ## Extension commands:
 
 
