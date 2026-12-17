@@ -66,11 +66,12 @@ r3-extension: [
 	;; Selects the amalgamated `rebol-extension.h` in the generated header.
 	define: REB_EXT
 
-	;- generate the extension header and command table -----------
+	;- generate the extension header, command table and README ---
 	;; Produces %src/gen-easing.h and %src/gen-easing.c from the
-	;; declarative specification. The args must be a block - the
+	;; declarative specification, and refreshes the reference section of
+	;; %README.md from the same file. The args must be a block - the
 	;; generator reads the spec path as `first system/script/args`.
-	do %make-extension.r3 [%src/easing.reb]
+	do %make-extension.r3 [%src/easing.reb --readme]
 
 	files: [
 		%src/easing.c             ; the AHEasing library itself

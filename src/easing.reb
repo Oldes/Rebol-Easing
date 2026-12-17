@@ -39,43 +39,46 @@ c-header: {
 ;; outside that range is meaningful for some of the curves (`in-back` and
 ;; `in-elastic` overshoot by design) and nonsense for others.
 ;;
+;; The descriptions go to the README as well, so the formulas are quoted with
+;; backticks - otherwise Markdown would take their `*` for emphasis.
+;;
 ;; The `_init` command is injected as the first one by the generator. This
 ;; extension registers no handles and needs no `words:` block, so it takes no
 ;; arguments here.
 commands: [
-	linear:         ["Modeled after the line     y = x"    x [decimal!]]
+	linear:         ["Modeled after the line     `y = x`"    x [decimal!]]
 
-	in-quad:        ["Modeled after the parabola y = x^^2" x [decimal!]]
-	in-cubic:       ["Modeled after the cubic    y = x^^3" x [decimal!]]
-	in-quart:       ["Modeled after the quartic  y = x^^4" x [decimal!]]
-	in-quint:       ["Modeled after the quintic  y = x^^5" x [decimal!]]
+	in-quad:        ["Modeled after the parabola `y = x^^2`" x [decimal!]]
+	in-cubic:       ["Modeled after the cubic    `y = x^^3`" x [decimal!]]
+	in-quart:       ["Modeled after the quartic  `y = x^^4`" x [decimal!]]
+	in-quint:       ["Modeled after the quintic  `y = x^^5`" x [decimal!]]
 	in-sine:        ["Modeled after quarter-cycle of sine wave" x [decimal!]]
 	in-circ:        ["Modeled after shifted quadrant IV of unit circle" x [decimal!]]
-	in-expo:        ["Modeled after the exponential function y = 2^^(10(x - 1))" x [decimal!]]
-	in-elastic:     ["Modeled after the damped sine wave y = sin(13pi/2*x)*pow(2, 10 * (x - 1))" x [decimal!]]
-	in-back:        ["Modeled after the overshooting cubic y = x^^3-x*sin(x*pi)" x [decimal!]]
-	in-bounce:      ["Modeled after the reversed bounce y = 1 - out-bounce(1 - x)" x [decimal!]]
+	in-expo:        ["Modeled after the exponential function `y = 2^^(10(x - 1))`" x [decimal!]]
+	in-elastic:     ["Modeled after the damped sine wave `y = sin(13pi/2*x)*pow(2, 10 * (x - 1))`" x [decimal!]]
+	in-back:        ["Modeled after the overshooting cubic `y = x^^3-x*sin(x*pi)`" x [decimal!]]
+	in-bounce:      ["Modeled after the reversed bounce `y = 1 - out-bounce(1 - x)`" x [decimal!]]
 
-	out-quad:       ["Modeled after the parabola y = -x^^2 + 2x"     x [decimal!]]
-	out-cubic:      ["Modeled after the cubic    y = (x - 1)^^3 + 1" x [decimal!]]
-	out-quart:      ["Modeled after the quartic  y = 1 - (x - 1)^^4" x [decimal!]]
-	out-quint:      ["Modeled after the quintic  y = (x - 1)^^5 + 1" x [decimal!]]
+	out-quad:       ["Modeled after the parabola `y = -x^^2 + 2x`"     x [decimal!]]
+	out-cubic:      ["Modeled after the cubic    `y = (x - 1)^^3 + 1`" x [decimal!]]
+	out-quart:      ["Modeled after the quartic  `y = 1 - (x - 1)^^4`" x [decimal!]]
+	out-quint:      ["Modeled after the quintic  `y = (x - 1)^^5 + 1`" x [decimal!]]
 	out-sine:       ["Modeled after quarter-cycle of sine wave (different phase)" x [decimal!]]
 	out-circ:       ["Modeled after shifted quadrant II of unit circle" x [decimal!]]
-	out-expo:       ["Modeled after the exponential function y = -2^^(-10x) + 1" x [decimal!]]
-	out-elastic:    ["Modeled after the damped sine wave y = sin(-13pi/2*(x + 1))*pow(2, -10x) + 1" x [decimal!]]
-	out-back:       ["Modeled after the overshooting cubic y = 1-((1-x)^^3-(1-x)*sin((1-x)*pi))" x [decimal!]]
+	out-expo:       ["Modeled after the exponential function `y = -2^^(-10x) + 1`" x [decimal!]]
+	out-elastic:    ["Modeled after the damped sine wave `y = sin(-13pi/2*(x + 1))*pow(2, -10x) + 1`" x [decimal!]]
+	out-back:       ["Modeled after the overshooting cubic `y = 1-((1-x)^^3-(1-x)*sin((1-x)*pi))`" x [decimal!]]
 	out-bounce:     ["Modeled after the piecewise quadratic decaying bounce" x [decimal!]]
 
-	in-out-quad:    [{Modeled after the piecewise parabola  y = (1/2)((2x)^^2) for x [0, 0.5) and y = -(1/2)((2x-1)*(2x-3) - 1) for x [0.5, 1]} x [decimal!]]
-	in-out-cubic:   [{Modeled after the piecewise cubic     y = (1/2)((2x)^^3) for x [0, 0.5) and y = (1/2)((2x-2)^^3 + 2) for x [0.5, 1]} x [decimal!]]
-	in-out-quart:   [{Modeled after the piecewise quartic   y = (1/2)((2x)^^4) for x [0, 0.5) and y = -(1/2)((2x-2)^^4 - 2) for x [0.5, 1]} x [decimal!]]
-	in-out-quint:   [{Modeled after the piecewise quintic   y = (1/2)((2x)^^5) for x [0, 0.5) and y = (1/2)((2x-2)^^5 + 2) for x [0.5, 1]} x [decimal!]]
+	in-out-quad:    [{Modeled after the piecewise parabola  `y = (1/2)((2x)^^2)` for x [0, 0.5) and `y = -(1/2)((2x-1)*(2x-3) - 1)` for x [0.5, 1]} x [decimal!]]
+	in-out-cubic:   [{Modeled after the piecewise cubic     `y = (1/2)((2x)^^3)` for x [0, 0.5) and `y = (1/2)((2x-2)^^3 + 2)` for x [0.5, 1]} x [decimal!]]
+	in-out-quart:   [{Modeled after the piecewise quartic   `y = (1/2)((2x)^^4)` for x [0, 0.5) and `y = -(1/2)((2x-2)^^4 - 2)` for x [0.5, 1]} x [decimal!]]
+	in-out-quint:   [{Modeled after the piecewise quintic   `y = (1/2)((2x)^^5)` for x [0, 0.5) and `y = (1/2)((2x-2)^^5 + 2)` for x [0.5, 1]} x [decimal!]]
 	in-out-sine:    [{Modeled after half sine wave} x [decimal!]]
-	in-out-circ:    [{Modeled after the piecewise circular function y = (1/2)(1 - sqrt(1 - 4x^^2)) for x [0, 0.5) and y = (1/2)(sqrt(-(2x - 3)*(2x - 1)) + 1) for x [0.5, 1]} x [decimal!]]
-	in-out-expo:    [{Modeled after the piecewise exponential y = (1/2)2^^(10(2x - 1)) for x [0, 0.5) and y = -(1/2)*2^^(-10(2x - 1)) + 1 for x [0.5, 1]} x [decimal!]]
-	in-out-elastic: [{Modeled after the piecewise exponentially-damped sine wave y = (1/2)*sin(13pi/2*(2*x))*pow(2, 10 * ((2*x) - 1)) for x [0, 0.5) and y = (1/2)*(sin(-13pi/2*((2x-1)+1))*pow(2,-10(2*x-1)) + 2) for x [0.5, 1]} x [decimal!]]
-	in-out-back:    [{Modeled after the piecewise overshooting cubic function y = (1/2)*((2x)^^3-(2x)*sin(2*x*pi)) for x [0, 0.5) and y = (1/2)*(1-((2-2x)^^3-(2-2x)*sin((2-2x)*pi))+1) for x [0.5, 1]} x [decimal!]]
+	in-out-circ:    [{Modeled after the piecewise circular function `y = (1/2)(1 - sqrt(1 - 4x^^2))` for x [0, 0.5) and `y = (1/2)(sqrt(-(2x - 3)*(2x - 1)) + 1)` for x [0.5, 1]} x [decimal!]]
+	in-out-expo:    [{Modeled after the piecewise exponential `y = (1/2)2^^(10(2x - 1))` for x [0, 0.5) and `y = -(1/2)*2^^(-10(2x - 1)) + 1` for x [0.5, 1]} x [decimal!]]
+	in-out-elastic: [{Modeled after the piecewise exponentially-damped sine wave `y = (1/2)*sin(13pi/2*(2*x))*pow(2, 10 * ((2*x) - 1))` for x [0, 0.5) and `y = (1/2)*(sin(-13pi/2*((2x-1)+1))*pow(2,-10(2*x-1)) + 2)` for x [0.5, 1]} x [decimal!]]
+	in-out-back:    [{Modeled after the piecewise overshooting cubic function `y = (1/2)*((2x)^^3-(2x)*sin(2*x*pi))` for x [0, 0.5) and `y = (1/2)*(1-((2-2x)^^3-(2-2x)*sin((2-2x)*pi))+1)` for x [0.5, 1]} x [decimal!]]
 	in-out-bounce:  [{Modeled after the bounce applied to each half of the range} x [decimal!]]
 ]
 
