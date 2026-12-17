@@ -3,9 +3,10 @@
 !/.github
 !/.editorconfig
 !*.nest
-!/rebol
 !/src
 !/test
 !/README.md
 !/LICENSE
 !/ci-test.r3
+!/make-extension.r3
+*/gen-*

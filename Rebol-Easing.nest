@@ -1,19 +1,20 @@
 ;-    .-.                                                                       
-;-   /'v'\   SISKIN-Builder 3.9.0 project file                                  
+;-   /'v'\   SISKIN-Builder project file                                        
 ;-  (/uOu\)  https://github.com/Siskin-framework/Builder/                       
 ;-===="="=======================================================================
 
+version:  1.3.2
 compiler: gcc
-version:  1.0.0
 optimize: 3
-strip:    off
+strip:    on
 
 ;define: USE_TRACES
+
+;; AHEasing picks `float` unless this is set (or __LP64__ is), and the
+;; commands hand their result straight to RXA_DEC64, which is a double -
+;; so keep the library in double precision on every target.
 define: AH_EASING_USE_DBL_PRECIS
 define: ENDIAN_LITTLE
-
-cflag:  fpermissive
-flag:   shared
 
 ;- options common for all Rebol extensions ----------------------
 #if Windows? [
@@ -25,102 +26,96 @@ flag:   shared
 #if macOS?   [
 	define: TO_OSX
 	define: HAS_BOOL
+	compiler: clang
 ]
 #if Linux? [
 	define: TO_LINUX
-]
-
-target-x86: [
-	arch: x86
-]
-target-x64: [
-	arch: x64
-	defines: [
-		_FILE_OFFSET_BITS=64
-		__LP64__       ; has long (integer) 64 bits
-	]
-	#if macOS?   [ flag: "-arch x86_64" ]
-]
-target-arm64: [
-	arch: arm64
-	#if Linux? [
-		flag: "-arch arm64"
-	]
-	#if macOS? [
-		flag: "-target arm64-apple-darwin"
-	]
-	define: _FILE_OFFSET_BITS=64
-	define: __LP64__   ; has long (integer) 64 bits
-	define: __arm64__
-]
-target-armv7: [
-	arch: armv7
-	flag: "-march=armv7"
-]
-;----------------------------------------------------------------
-
-
-source: %src/
-files: [
-	%easing.c
-	%easing-rebol-extension.c
-	%easing-commands.c
-	%easing-commands-table.c
+	library: %m
 ]
 
 #if Posix? [
-	cflags: fPIC
+	flag: fPIC
+
+	;; Export only RX_Init/RX_Quit/RX_Call/RX_Abi, so names of the AHEasing
+	;; functions cannot clash with another loaded extension.
+	flag: "-fvisibility=hidden"
 ]
 
-;- generate main extension header --------------------------------
-do %src/easing-rebol-extension.r3 
-
-
-eggs: only [
-	#if Windows? [
-		"Rebol Easing extension: windows_x86" [
-			name: %easing-windows-x86
-			:target-x86
-		]
-		"Rebol Easing extension: windows_x64" [
-			name: %easing-windows-x64
-			:target-x64
-		]
-		"Rebol Easing extension: linux_armv7" [
-			name: %easing-linux-armv7
-			:target-armv7
-		]
-		"Rebol Easing extension: linux_arm64" [
-			name: %easing-linux-arm64
-			:target-arm64
-		]
-	]
+arch-x64: [
+	arch: x64
 	#if Linux? [
-		"Rebol Easing extension: linux_x86" [
-			name: %easing-linux-x86
-			:target-x86
-		]
-		"Rebol Easing extension: linux_x64" [
-			name: %easing-linux-x64
-			:target-x64
-		]
-		"Rebol Easing extension: linux_armv7" [
-			name: %easing-linux-armv7
-			:target-armv7
-		]
-		"Rebol Easing extension: linux_arm64" [
-			name: %easing-linux-arm64
-			:target-arm64
-		]
+		defines: TO_LINUX_X64
+		defines: __LP64__ ; has long (integer) 64 bits
 	]
-	#if macOS? [
-		"Rebol Easing extension: macos_x64" [
-			name: %easing-macos-x64
-			:target-x64
-		]
-		"Rebol Easing extension: macos_arm64" [
-			name: %easing-macos-arm64
-			:target-arm64
-		]
+	#if Windows? [
+		defines: TO_WIN32_X64
+		defines: __LLP64__
+	]
+	#if macOS?   [
+		defines: TO_OSX_X64
+		flags: ["-arch x86_64"]
+	]
+]
+arch-x86: [
+	arch: x86
+	#if Linux? [
+		defines: TO_LINUX_X86
+	]
+	#if Windows? [
+		resource-options: "--target=pe-i386"
+		defines: TO_WIN32
+	]
+]
+
+arch-arm64: [
+	arch: arm64
+	define: _FILE_OFFSET_BITS=64
+	define: __arm64__
+	#either Windows? [
+		define: __LLP64__
+	][	define: __LP64__ ] ; has long (integer) 64 bits
+	#if macOS?   [
+		flags: ["-arch arm64"]
+	]
+]
+
+;----------------------------------------------------------------
+
+r3-extension: [
+	;- extension sources are built out of the Rebol tree ---------
+	;; Selects the amalgamated `rebol-extension.h` in the generated header.
+	define: REB_EXT
+
+	;- generate the extension header, command table and README ---
+	;; Produces %src/gen-easing.h and %src/gen-easing.c from the
+	;; declarative specification, and refreshes the reference section of
+	;; %README.md from the same file. The args must be a block - the
+	;; generator reads the spec path as `first system/script/args`.
+	do %make-extension.r3 [%src/easing.reb --readme]
+
+	files: [
+		%src/easing.c             ; the AHEasing library itself
+		%src/easing-ext.c         ; Easing_Init, called by the module body
+		%src/easing-commands.c    ; one function per command
+		%src/gen-easing.c         ; generated entry points and dispatch table
+	]
+	include: %src/
+
+	flag:  shared
+]
+
+
+eggs: [
+	"Rebol/Easing extension x86" [
+		name:    %easing-x86.rebx
+		:arch-x86 :r3-extension
+	]
+	"Rebol/Easing extension x64" [
+		name:    %easing-x64.rebx
+		:arch-x64 :r3-extension
+	]
+	"Rebol/Easing extension arm64" [
+		name:    %easing-arm64.rebx
+		:arch-arm64 :r3-extension
 	]
 ]

@@ -1,10 +1,27 @@
-name: 'Rebol-Easing CI'
+#########################################################
+# This file is generated using make-workflow.r3 script! #
+#########################################################
+
+name: Rebol-Easing CI
 on:
-  # Triggers the workflow on push or pull request events but only for the main branch
   push:
-    branches: [ main ]
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - LICENSE*
+      - .gitignore
+      - .gitattributes
+      - .editorconfig
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - LICENSE*
+      - .gitignore
+      - .gitattributes
+      - .editorconfig
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -14,89 +31,122 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Install Siskin Builder
-      uses: oldes/install-siskin@v0.7.1
+      uses: oldes/install-siskin@latest
 
-    - name: Build 32bit Rebol/Easing extension
-      run: ./siskin Rebol-Easing.nest --msvc easing-windows-x86
-
-    - name: Prepare 32bit Rebol/Easing extension
-      run:  MOVE ./msvc/Release-Win32/easing-windows-x86.dll ./easing-windows-x86.rebx
-
-    - name: Build 64bit Rebol/Easing extension
-      run: ./siskin Rebol-Easing.nest --msvc easing-windows-x64
-
-    - name: Prepare 64bit Rebol/Easing extension
-      run:  MOVE ./msvc/Release-x64/easing-windows-x64.dll ./easing-windows-x64.rebx
-
-    - name: Install Rebol for extension test
-      uses: oldes/install-rebol@v3.18.0
-
-    - name: Minimal Rebol/Easing extension test
-      run:  ./rebol3 ci-test.r3
-
-    - uses: actions/upload-artifact@v4
+    - name: Install Siskin Builder (x86)
+      uses: oldes/install-siskin@latest
       with:
-        name: Rebol-Easing-CI-windows-${{github.run_id}}
-        path: ./easing*.rebx
+        arch: x86
+        name: siskin-x86
+
+    - name: Set Siskin locations
+      shell: bash
+      run: |
+        tee -a "$GITHUB_ENV" <<EOF
+        SISKIN_TEMP=$RUNNER_TEMP/siskin
+        SISKIN_INSTALL=$GITHUB_WORKSPACE/deps
+        REBOL_MODULES_DIR=$GITHUB_WORKSPACE/build
+        EOF
+
+    - name: "[BUILD] Rebol/Easing extension x64"
+      run: ./siskin Rebol-Easing.nest -o build/easing-windows-x64.rebx --msvc easing-x64.rebx
+
+    - name: "[BUILD] Rebol/Easing extension x86"
+      run: ./siskin Rebol-Easing.nest -o build/easing-windows-x86.rebx --msvc easing-x86.rebx
+
+    - name: "[BUILD] Rebol/Easing extension arm64"
+      run: ./siskin Rebol-Easing.nest -o build/easing-windows-arm64.rebx --msvc easing-arm64.rebx
+
+    - name: "[TEST] ci-test.r3 (x64)"
+      run: ./siskin --script ci-test.r3
+
+    - name: "[TEST] ci-test.r3 (x86)"
+      run: ./siskin-x86 --script ci-test.r3
+
+    - uses: actions/upload-artifact@v6
+      with:
+        name: Rebol-Easing CI-${{github.run_id}}-windows
+        path: build/*.rebx*
 
   linux:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Install Siskin Builder
-      uses: oldes/install-siskin@v0.7.1
+      uses: oldes/install-siskin@latest
 
-    - name: Build 64bit Rebol/Easing extension
-      run: ./siskin Rebol-Easing.nest --clean easing-linux-x64
+    - name: Set Siskin locations
+      shell: bash
+      run: |
+        tee -a "$GITHUB_ENV" <<EOF
+        SISKIN_TEMP=$RUNNER_TEMP/siskin
+        SISKIN_INSTALL=$GITHUB_WORKSPACE/deps
+        REBOL_MODULES_DIR=$GITHUB_WORKSPACE/build
+        EOF
 
-    - name: Prepare 64bit Rebol Easing extension
-      run:  mv ./build/easing-linux-x64.so ./easing-linux-x64.rebx
+    - name: "[INSTALL] 32bit gcc"
+      run: sudo apt-get update && sudo apt-get install -y gcc-multilib g++-multilib
 
-    - name: Install Rebol for extension test
-      uses: oldes/install-rebol@v3.18.0
+    - name: "[BUILD] Rebol/Easing extension x64"
+      run: ./siskin Rebol-Easing.nest -o build/easing-linux-x64.rebx --gzip easing-x64.rebx
 
-    - name: Minimal Rebol/Easing extension test
-      run:  ./rebol3 ci-test.r3
+    - name: "[BUILD] Rebol/Easing extension x86"
+      run: ./siskin Rebol-Easing.nest -o build/easing-linux-x86.rebx --gzip easing-x86.rebx
 
-    - name: Compress 64bit Rebol/Easing extension
-      run:  gzip -9 ./easing-linux-x64.rebx
+    - name: "[TEST] ci-test.r3 (x64)"
+      run: ./siskin --script ci-test.r3
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       with:
-        name: Rebol-Easing-CI-linux-${{github.run_id}}
-        path: ./easing*.gz
+        name: Rebol-Easing CI-${{github.run_id}}-linux
+        path: build/*.rebx*
 
   macos:
+    if: github.event_name == 'workflow_dispatch' || github.run_attempt > 1
     runs-on: macos-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Install Siskin Builder
-      uses: oldes/install-siskin@v0.7.1
-
-    - name: Build 64bit Rebol/Easing extension
-      run: ./siskin Rebol-Easing.nest --clean easing-macos-x64
-
-    - name: Prepare 64bit Rebol Easing extension
-      run:  mv ./build/easing-macos-x64.dylib ./easing-macos-x64.rebx
-
-    - name: Install Rebol for extension test
-      uses: oldes/install-rebol@v3.18.0
-
-    - name: Minimal Rebol/Easing extension test
-      run:  ./rebol3 ci-test.r3
-
-    - name: Compress 64bit Rebol/Easing extension
-      run:  gzip -9 ./easing-macos-x64.rebx
-
-    - uses: actions/upload-artifact@v4
+      uses: oldes/install-siskin@latest
       with:
-        name: Rebol-Easing-CI-macos-${{github.run_id}}
-        path: ./easing*.gz
+        arch: aarch64
+
+    - name: Install Siskin Builder (x64)
+      uses: oldes/install-siskin@latest
+      with:
+        arch: x86_64
+        name: siskin-x64
+
+    - name: Set Siskin locations
+      shell: bash
+      run: |
+        tee -a "$GITHUB_ENV" <<EOF
+        SISKIN_TEMP=$RUNNER_TEMP/siskin
+        SISKIN_INSTALL=$GITHUB_WORKSPACE/deps
+        REBOL_MODULES_DIR=$GITHUB_WORKSPACE/build
+        EOF
+
+    - name: "[BUILD] Rebol/Easing extension x64"
+      run: ./siskin Rebol-Easing.nest -o build/easing-macos-x64.rebx --gzip easing-x64.rebx
+
+    - name: "[BUILD] Rebol/Easing extension arm64"
+      run: ./siskin Rebol-Easing.nest -o build/easing-macos-arm64.rebx --gzip easing-arm64.rebx
+
+    - name: "[TEST] ci-test.r3 (x64)"
+      run: ./siskin-x64 --script ci-test.r3
+
+    - name: "[TEST] ci-test.r3 (arm64)"
+      run: ./siskin --script ci-test.r3
+
+    - uses: actions/upload-artifact@v6
+      with:
+        name: Rebol-Easing CI-${{github.run_id}}-macos
+        path: build/*.rebx*
 
