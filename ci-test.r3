@@ -244,6 +244,30 @@ foreach [both half] [
 	]
 ]
 
+;; The second halves, as the descriptions state them. The formula is checked
+;; against the curve, and the description for containing that formula.
+foreach [name formula code] [
+	in-out-quart "y = -(1/2)((2x-2)^^4 - 2)" [
+		-0.5 * ((((2 * x) - 2) ** 4) - 2)
+	]
+	in-out-back  "y = (1/2)*(1-((2-2x)^^3-(2-2x)*sin((2-2x)*pi))+1)" [
+		f: 2 - (2 * x)
+		0.5 * (2 - ((f ** 3) - (f * sin (f * pi))))
+	]
+][
+	fun: get in easing name
+	--test-- ajoin [name " is described by its formula"] [
+		did find first spec-of :fun formula
+	]
+	--test-- ajoin [name " follows its formula over [0.5, 1]"] [
+		bad: none
+		foreach x [0.5 0.6 0.75 0.9 1.0][
+			unless about? (fun x) (do bind code 'x) 1e-12 [bad: x]
+		]
+		any [none? bad  reform ["differs at x =" bad]]
+	]
+]
+
 ;;=============================================================================
 group "Midpoints"
 ;;=============================================================================

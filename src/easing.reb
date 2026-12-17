@@ -69,13 +69,13 @@ commands: [
 
 	in-out-quad:    [{Modeled after the piecewise parabola  y = (1/2)((2x)^^2) for x [0, 0.5) and y = -(1/2)((2x-1)*(2x-3) - 1) for x [0.5, 1]} x [decimal!]]
 	in-out-cubic:   [{Modeled after the piecewise cubic     y = (1/2)((2x)^^3) for x [0, 0.5) and y = (1/2)((2x-2)^^3 + 2) for x [0.5, 1]} x [decimal!]]
-	in-out-quart:   [{Modeled after the piecewise quartic   y = (1/2)((2x)^^4) for x [0, 0.5) and y = (1/2)((2x-2)^^4 + 2) for x [0.5, 1]} x [decimal!]]
+	in-out-quart:   [{Modeled after the piecewise quartic   y = (1/2)((2x)^^4) for x [0, 0.5) and y = -(1/2)((2x-2)^^4 - 2) for x [0.5, 1]} x [decimal!]]
 	in-out-quint:   [{Modeled after the piecewise quintic   y = (1/2)((2x)^^5) for x [0, 0.5) and y = (1/2)((2x-2)^^5 + 2) for x [0.5, 1]} x [decimal!]]
 	in-out-sine:    [{Modeled after half sine wave} x [decimal!]]
 	in-out-circ:    [{Modeled after the piecewise circular function y = (1/2)(1 - sqrt(1 - 4x^^2)) for x [0, 0.5) and y = (1/2)(sqrt(-(2x - 3)*(2x - 1)) + 1) for x [0.5, 1]} x [decimal!]]
 	in-out-expo:    [{Modeled after the piecewise exponential y = (1/2)2^^(10(2x - 1)) for x [0, 0.5) and y = -(1/2)*2^^(-10(2x - 1)) + 1 for x [0.5, 1]} x [decimal!]]
 	in-out-elastic: [{Modeled after the piecewise exponentially-damped sine wave y = (1/2)*sin(13pi/2*(2*x))*pow(2, 10 * ((2*x) - 1)) for x [0, 0.5) and y = (1/2)*(sin(-13pi/2*((2x-1)+1))*pow(2,-10(2*x-1)) + 2) for x [0.5, 1]} x [decimal!]]
-	in-out-back:    [{Modeled after the piecewise overshooting cubic function y = (1/2)*((2x)^^3-(2x)*sin(2*x*pi)) for x [0, 0.5) and y = (1/2)*(1-((1-x)^^3-(1-x)*sin((1-x)*pi))+1) for x [0.5, 1]} x [decimal!]]
+	in-out-back:    [{Modeled after the piecewise overshooting cubic function y = (1/2)*((2x)^^3-(2x)*sin(2*x*pi)) for x [0, 0.5) and y = (1/2)*(1-((2-2x)^^3-(2-2x)*sin((2-2x)*pi))+1) for x [0.5, 1]} x [decimal!]]
 	in-out-bounce:  [{Modeled after the bounce applied to each half of the range} x [decimal!]]
 ]
 
