@@ -2,7 +2,7 @@ REBOL [
 	Title:   "Rebol Easing Extension"
 	Name:    easing
 	Version: 1.3.2.0
-	Needs:   3.5.4
+	Needs:   3.22.5
 	Author:  @Oldes
 	License: Unlicense
 	Url:     https://github.com/Oldes/Rebol-Easing
@@ -29,9 +29,6 @@ REBOL [
 ;; so serves both build modes.
 c-header: {
 #include "easing.h"
-// No ABI 1 related features used in this extension
-#undef RL_ABI_VERSION
-#define RL_ABI_VERSION 0
 }
 
 ;; ---------------------------------------------------------------------------
@@ -42,8 +39,9 @@ c-header: {
 ;; outside that range is meaningful for some of the curves (`in-back` and
 ;; `in-elastic` overshoot by design) and nonsense for others.
 ;;
-;; This extension registers no handles and needs no `words:` block, so the
-;; generated table starts directly at CMD_EASING_LINEAR.
+;; The `_init` command is injected as the first one by the generator. This
+;; extension registers no handles and needs no `words:` block, so it takes no
+;; arguments here.
 commands: [
 	linear:         ["Modeled after the line     y = x"    x [decimal!]]
 

@@ -63,6 +63,7 @@ target-armv7: [
 
 r3-extension: [
 	;- extension sources are built out of the Rebol tree ---------
+	;; Selects the amalgamated `rebol-extension.h` in the generated header.
 	define: REB_EXT
 
 	;- generate the extension header and command table -----------
@@ -73,9 +74,9 @@ r3-extension: [
 
 	files: [
 		%src/easing.c             ; the AHEasing library itself
-		%src/easing-extension.c   ; RX_Init / RX_Call entry points
+		%src/easing-ext.c         ; Easing_Init, called by the module body
 		%src/easing-commands.c    ; one function per command
-		%src/gen-easing.c         ; generated dispatch table
+		%src/gen-easing.c         ; generated entry points and dispatch table
 	]
 	include: %src/
 

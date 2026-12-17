@@ -181,9 +181,9 @@ foreach name all-commands [
 	--test-- ajoin ["command " name] compose [command? get in easing (to lit-word! name)]
 ]
 
-;; No `words:` block in the specification means the generator injects no
-;; `init-words` command - nothing here is resolved through RL_MAP_WORDS.
---test-- "no init-words command is generated" [none? in easing 'init-words]
+;; The generator injects the `_init` command, which calls Easing_Init() when
+;; the module body evaluates, and hides it afterwards.
+--test-- "the generated _init command is hidden" [none? in easing '_init]
 
 --test-- "tween is exported into the user context" [function? :tween]
 --test-- "tween is also reachable through the module" [same? :tween :easing/tween]
