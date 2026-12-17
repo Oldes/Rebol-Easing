@@ -26,6 +26,9 @@ system/options/log/rebol: 4
 ;; this line `import` silently hands back THAT one and the freshly built
 ;; library is never even opened.
 try [system/modules/easing: none]
+try [unset in lib 'tween]
+try [unset 'tween]
+
 
 if CI?: any [
 	"true" = get-env "CI"
@@ -195,6 +198,17 @@ foreach name all-commands [
 		unless all [string? first spec  not empty? first spec][append missing name]
 	]
 	any [empty? missing  reform ["no description:" mold missing]]
+]
+
+;; The descriptions are used in the README, where an unquoted `*` of a formula
+;; would be taken for emphasis.
+--test-- "formulas in descriptions are quoted for Markdown" [
+	bad: copy []
+	foreach name all-commands [
+		text: copy first spec-of get in easing name
+		unless parse text [any [#"`" thru #"`" | not [#"*" | "y ="] skip]] [append bad name]
+	]
+	any [empty? bad  reform ["not quoted:" mold bad]]
 ]
 
 ;;=============================================================================
